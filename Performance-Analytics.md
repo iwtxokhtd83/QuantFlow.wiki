@@ -9,6 +9,11 @@ result = engine.run()
 result.print_summary()    # print formatted report
 result.plot()             # show equity curve + drawdown chart
 result.plot(save_path="report.png")  # save to file
+
+# Sharpe and Sortino are methods — customize risk-free rate and periods
+result.sharpe_ratio()                              # default: rf=0.0, periods=252
+result.sharpe_ratio(risk_free_rate=0.02)           # 2% annual risk-free rate
+result.sortino_ratio(risk_free_rate=0.02, periods=252)
 ```
 
 ## Metrics Reference
@@ -37,9 +42,11 @@ result.plot(save_path="report.png")  # save to file
 
 | Metric | Formula | Good Value |
 |--------|---------|------------|
-| Sharpe Ratio | `mean(excess_returns) / std(returns) × √252` | > 1.0 |
-| Sortino Ratio | `mean(excess_returns) / std(downside_returns) × √252` | > 1.5 |
+| Sharpe Ratio | `result.sharpe_ratio(risk_free_rate, periods)` | > 1.0 |
+| Sortino Ratio | `result.sortino_ratio(risk_free_rate, periods)` | > 1.5 |
 | Max Drawdown | `min((equity - peak) / peak)` | > -20% |
+
+Note: `sharpe_ratio()` and `sortino_ratio()` are methods (not properties) so you can pass custom `risk_free_rate` and `periods` arguments.
 
 ### Understanding Sharpe Ratio
 

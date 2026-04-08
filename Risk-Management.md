@@ -35,7 +35,9 @@ risk:
 
 ### 1. Drawdown Circuit Breaker
 
-If equity drops below `equity_peak * (1 - max_drawdown_pct)`, all trading halts immediately.
+If total portfolio equity (cash + current market value of all positions) drops below `equity_peak * (1 - max_drawdown_pct)`, all trading halts immediately.
+
+The drawdown is calculated from total equity, not just cash. This prevents false triggers when cash is low due to open positions that are still profitable.
 
 This is a hard stop — once triggered, the manager stays halted for the remainder of the session. This prevents strategies from digging deeper into a losing streak.
 
@@ -44,7 +46,7 @@ equity_peak = $100,000
 max_drawdown_pct = 0.20
 trigger level = $80,000
 
-If current equity < $80,000 → all signals become HOLD
+If current equity (cash + positions) < $80,000 → all signals become HOLD
 ```
 
 ### 2. Position Count Limit
@@ -59,10 +61,10 @@ new BUY signal → converted to HOLD
 
 ### 3. Position Sizing
 
-Caps any single position to `max_position_pct` of current capital. If a strategy requests a position larger than the limit, the size is reduced.
+Caps any single position to `max_position_pct` of current equity. If a strategy requests a position larger than the limit, the size is reduced.
 
 ```
-capital = $100,000
+equity = $100,000
 max_position_pct = 0.10
 max position value = $10,000
 stock price = $150
@@ -70,6 +72,10 @@ max shares = 66 (floored)
 ```
 
 If the adjusted size is 0 or negative, the signal becomes HOLD.
+
+### 3b. Short Selling Margin
+
+Short positions require cash collateral. By default, 100% of the position value must be available in cash (configurable via `short_margin_rate` on the Portfolio). If insufficient margin is available, the short signal is rejected.
 
 ### 4. Default Stop-Loss and Take-Profit
 

@@ -71,11 +71,13 @@ class Position:
     quantity: float
     entry_price: float
     entry_time: datetime
+    current_price: float                     # updated each bar
     stop_loss: Optional[float]
     take_profit: Optional[float]
 
-    @property market_value -> float
-    def unrealized_pnl(current_price: float) -> float
+    @property market_value -> float           # quantity * current_price
+    @property cost_basis -> float             # quantity * entry_price
+    def unrealized_pnl(current_price=None) -> float
 ```
 
 ## Event System
@@ -198,7 +200,7 @@ class RiskManager:
     stop_loss_pct: float = 0.05
     take_profit_pct: float = 0.15
 
-    def check(signal, current_price, capital, equity_peak, open_position_count) -> Signal
+    def check(signal, current_price, equity, equity_peak, open_position_count) -> Signal
     def reset() -> None
 ```
 
@@ -212,11 +214,13 @@ class Portfolio:
     initial_capital: float = 100000.0
     commission_rate: float = 0.001
     slippage_rate: float = 0.0005
+    short_margin_rate: float = 1.0
 
     @property cash -> float
-    @property equity -> float
+    @property equity -> float                # cash + current market value of positions
     @property open_position_count -> int
     def has_position(symbol: str) -> bool
+    def update_market_prices(symbol, current_price) -> None
     def execute_signal(signal, symbol, current_price, timestamp) -> Optional[Order]
     def check_stops(symbol, current_price, timestamp) -> Optional[Order]
     def update_equity() -> None
@@ -238,13 +242,14 @@ class PerformanceReport:
     @property win_rate -> float
     @property profit_factor -> float
     @property max_drawdown -> float
-    @property sharpe_ratio -> float
-    @property sortino_ratio -> float
     @property avg_trade_pnl -> float
     @property avg_win -> float
     @property avg_loss -> float
     @property max_consecutive_wins -> int
     @property max_consecutive_losses -> int
+
+    def sharpe_ratio(risk_free_rate=0.0, periods=252) -> float
+    def sortino_ratio(risk_free_rate=0.0, periods=252) -> float
 
     def print_summary() -> None
     def plot(save_path: str = None) -> None
