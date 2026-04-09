@@ -140,5 +140,13 @@ Press `Ctrl+C`, or call `engine.stop()` from another thread.
 ### How do I run tests?
 
 ```bash
+pip install pytest
 python -m pytest tests/ -v
 ```
+
+The test suite includes 89 tests:
+- `test_indicators.py` — 46 tests for all 16 indicators
+- `test_risk.py` — 12 tests for risk manager rules
+- `test_portfolio.py` — 16 tests for portfolio execution
+- `test_strategies.py` — 8 tests for built-in strategies
+- `test_engine.py` — 9 integration tests for the backtest engine

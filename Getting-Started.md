@@ -81,3 +81,12 @@ quantflow/
 - Read [Architecture](Architecture) to understand the system design
 - Explore [Strategies](Strategies) to write your own
 - Check [Backtesting](Backtesting) for advanced configuration
+
+## Running Tests
+
+```bash
+pip install pytest
+python -m pytest tests/ -v
+```
+
+89 tests covering indicators, risk management, portfolio execution, strategies, and engine integration.
